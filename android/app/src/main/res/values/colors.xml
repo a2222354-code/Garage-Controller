@@ -1,0 +1,6 @@
+<resources>
+    <color name="gsm_surface">#F4F6F8</color>
+    <color name="gsm_primary">#1D4ED8</color>
+    <color name="gsm_danger">#B91C1C</color>
+    <color name="gsm_active">#15803D</color>
+</resources>

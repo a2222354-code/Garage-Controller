@@ -1,0 +1,2 @@
+-keep class ru.garagecontroller.app.telecom.GarageInCallService { *; }
+-keep class ru.garagecontroller.app.model.** { *; }

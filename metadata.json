@@ -1,0 +1,6 @@
+{
+  "name": "GSM Controller",
+  "description": "Android-приложение (Kotlin, Jetpack Compose, Telecom API) и интерактивная панель управления оборудованием ОВЕН ПМ01 / SIM800 по GSM DTMF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
