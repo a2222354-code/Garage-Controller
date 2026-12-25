@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Garage DTMF PoC</string>
+    <string name="accessibility_service_label">Garage Controller — тест клавиатуры</string>
+    <string name="accessibility_service_description">Тестовая служба Этапа 5: отображает плавающую кнопку поверх экрана вызова, снимает дамп ID кнопок и проверяет нажатие одной цифры DTMF.</string>
+</resources>

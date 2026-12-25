@@ -1,0 +1,37 @@
+name: Build Stage 5 PoC APK (Manual)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-poc:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-poc
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 8.10.2
+
+      - name: Build PoC Debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload PoC Debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: garage-dtmf-poc-debug-apk
+          path: android-poc/app/build/outputs/apk/debug/app-debug.apk
