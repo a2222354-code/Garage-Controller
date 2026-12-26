@@ -15,8 +15,8 @@ import ru.garagecontroller.app.model.GsmCommands
  * 4. Цифры PIN нигде не логируются.
  */
 class DtmfDispatcher(
-    private val toneDurationMs: Long = 200L,
-    private val guardPauseMs: Long = 150L
+    private val toneDurationMs: Long = 1250L,
+    private val guardPauseMs: Long = 200L
 ) {
     private val sendMutex = Mutex()
 

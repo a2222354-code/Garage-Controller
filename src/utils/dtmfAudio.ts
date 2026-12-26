@@ -38,7 +38,7 @@ export function getDtmfPair(digit: string): [number, number] | null {
   return DTMF_FREQUENCIES[digit] ?? null;
 }
 
-export function playDtmfTone(digit: string, durationMs = 200): void {
+export function playDtmfTone(digit: string, durationMs = 1250): void {
   const pair = DTMF_FREQUENCIES[digit];
   if (!pair) return;
 

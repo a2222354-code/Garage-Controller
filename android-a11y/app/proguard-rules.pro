@@ -1,0 +1,1 @@
+-keep class ru.garagecontroller.a11y.AccessibilityController { *; }

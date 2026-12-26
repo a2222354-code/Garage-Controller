@@ -204,7 +204,7 @@ export default function App() {
       setLastSentDigit(digit);
 
       if (soundEnabled) {
-        playDtmfTone(digit, 200);
+        playDtmfTone(digit, 1250);
       }
 
       const pair = getDtmfPair(digit);
@@ -227,7 +227,7 @@ export default function App() {
         dtmfLockRef.current = false;
         setIsSendingDtmf(false);
         setLastSentDigit(null);
-      }, 350);
+      }, 1450);
 
       options.onSent?.();
     },
