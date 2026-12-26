@@ -173,7 +173,8 @@ class FloatingController(
         collapsedPill?.visibility = if (expand) View.GONE else View.VISIBLE
         expandedCard?.visibility = if (expand) View.VISIBLE else View.GONE
         if (expand) {
-            updateStatus("Готов к передаче DTMF", false)
+            val holdMs = AppPrefs.getDtmfHoldMs(service)
+            updateStatus("Готов · DTMF ${holdMs} мс", false)
         }
     }
 

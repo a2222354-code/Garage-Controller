@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvControllerNumber: TextView
+    private lateinit var tvVersionInfo: TextView
     private lateinit var tvCallState: TextView
     private lateinit var tvPermissionsStatus: TextView
     private lateinit var tvAccessibilityStatus: TextView
@@ -40,6 +41,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         tvControllerNumber = findViewById(R.id.tvControllerNumber)
+        tvVersionInfo = findViewById(R.id.tvVersionInfo)
         tvCallState = findViewById(R.id.tvCallState)
         tvPermissionsStatus = findViewById(R.id.tvPermissionsStatus)
         tvAccessibilityStatus = findViewById(R.id.tvAccessibilityStatus)
@@ -132,6 +134,8 @@ class MainActivity : AppCompatActivity() {
     private fun refreshUi() {
         val number = AppPrefs.getPhoneNumber(this)
         tvControllerNumber.text = number.ifBlank { "Не задан (откройте настройки)" }
+        val holdMs = AppPrefs.getDtmfHoldMs(this)
+        tvVersionInfo.text = "v1.1.0-dtmf1250 · DTMF: ${holdMs} мс · DW Contacts сохранён"
 
         val phoneStateGranted = ContextCompat.checkSelfPermission(
             this,

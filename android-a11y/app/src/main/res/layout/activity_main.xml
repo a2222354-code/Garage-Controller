@@ -32,10 +32,11 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvVersionInfo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="ОВЕН ПМ01 / SIM800 · DW Contacts сохранён"
+                    android:text="v1.1.0 · DTMF ≥ 1200 мс · DW Contacts сохранён"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
