@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -15,6 +17,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.util.Locale
 import kotlin.math.abs
 
 enum class PanelMode(val title: String) {
@@ -54,6 +57,8 @@ class FloatingController(
     private var currentMode: PanelMode = PanelMode.MAIN
     private var isExpanded: Boolean = false
     private var isPassThrough: Boolean = false
+    private val autoAccessHandler = Handler(Looper.getMainLooper())
+    private var autoAccessRunnable: Runnable? = null
 
     // Цифра 8 намеренно отсутствует в основном меню
     private val mainCommands: List<MenuCommand> = listOf(
@@ -115,6 +120,7 @@ class FloatingController(
     }
 
     fun hide() {
+        cancelAutoAccessTimer()
         val view = rootView ?: return
         try {
             windowManager.removeView(view)
@@ -162,10 +168,49 @@ class FloatingController(
     }
 
     fun resetAndHide() {
+        cancelAutoAccessTimer()
         setPassThrough(false)
         currentMode = PanelMode.MAIN
         pinManager.resetAll()
         hide()
+    }
+
+    private fun cancelAutoAccessTimer() {
+        autoAccessRunnable?.let { autoAccessHandler.removeCallbacks(it) }
+        autoAccessRunnable = null
+    }
+
+    private fun scheduleAutoAccessTransitionIfEnabled() {
+        cancelAutoAccessTimer()
+        if (!AppPrefs.isAutoAccessMenuEnabled(service)) return
+        val delayMs = AppPrefs.getAutoAccessDelayMs(service)
+        val delayLabel = formatSecondsRu(delayMs)
+        updateStatus("Отправлено: ● · меню через $delayLabel с", false)
+
+        val task = object : Runnable {
+            override fun run() {
+                if (rootView == null || currentMode != PanelMode.PIN_ENTRY) {
+                    autoAccessRunnable = null
+                    return
+                }
+                if (dtmfManager.isBusy) {
+                    autoAccessHandler.postDelayed(this, 400L)
+                    return
+                }
+                autoAccessRunnable = null
+                pinManager.resetEntry()
+                SessionLog.add("Автопереход в меню доступа ($delayLabel с)")
+                renderMode(PanelMode.ACCESS_MENU)
+                updateStatus("Меню доступа (если ошибка — вернитесь к PIN)", false)
+            }
+        }
+        autoAccessRunnable = task
+        autoAccessHandler.postDelayed(task, delayMs)
+    }
+
+    private fun formatSecondsRu(ms: Long): String {
+        val raw = String.format(Locale.forLanguageTag("ru-RU"), "%.2f", ms / 1000.0)
+        return raw.trimEnd('0').trimEnd(',')
     }
 
     private fun setExpanded(expand: Boolean) {
@@ -279,6 +324,7 @@ class FloatingController(
     }
 
     private fun renderMode(mode: PanelMode) {
+        cancelAutoAccessTimer()
         currentMode = mode
         headerTitle?.text = mode.title
         val body = bodyContainer ?: return
@@ -394,13 +440,24 @@ class FloatingController(
             )
         }
 
-        val backBtn = makeSecondaryButton("← Основное меню") {
+        val footer = LinearLayout(service).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val backMainBtn = makeSecondaryButton("← Основное меню") {
             renderMode(PanelMode.MAIN)
         }
-        body.addView(
-            backBtn,
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(40))
-        )
+        val backPinBtn = makeSecondaryButton("← Ввод PIN") {
+            pinManager.resetEntry()
+            renderMode(PanelMode.PIN_ENTRY)
+            updateStatus("Введите PIN повторно", false)
+        }
+        footer.addView(backMainBtn, LinearLayout.LayoutParams(0, dp(40), 1.3f).apply { marginEnd = dp(4) })
+        footer.addView(backPinBtn, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginStart = dp(4) })
+        body.addView(footer)
     }
 
     private fun renderPinPad(body: LinearLayout, isChangeMode: Boolean) {
@@ -459,6 +516,9 @@ class FloatingController(
                     minHeight = dp(48)
                     minimumHeight = dp(48)
                     setOnClickListener {
+                        if (!isChangeMode) {
+                            cancelAutoAccessTimer()
+                        }
                         dtmfManager.sendDigit(
                             digit = digit,
                             masked = true,
@@ -471,6 +531,7 @@ class FloatingController(
                                     } else {
                                         pinManager.onEntryDigitSent()
                                         pinMaskView?.text = pinManager.formatMask(pinManager.entryLength)
+                                        scheduleAutoAccessTransitionIfEnabled()
                                     }
                                 }
                             }

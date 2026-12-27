@@ -54,11 +54,38 @@
                 android:textColorHint="@color/text_secondary"
                 android:textSize="15sp" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Имя контакта контроллера (если вместо номера)"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <EditText
+                android:id="@+id/etContactName"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:hint="Например: Гараж"
+                android:inputType="textPersonName"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="14sp" />
+
+            <Switch
+                android:id="@+id/swOnlyController"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="8dp"
+                android:text="Только при звонке на контроллер"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
             <Switch
                 android:id="@+id/swAutoShow"
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
-                android:layout_marginTop="12dp"
                 android:text="Автопоказ панели при звонке"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
@@ -70,6 +97,33 @@
                 android:text="Сразу раскрывать меню при звонке"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
+
+            <Switch
+                android:id="@+id/swAutoAccessMenu"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="8dp"
+                android:text="Автопереход в меню доступа после PIN"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Пауза после последней цифры PIN (мс, 1000–15000)"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <EditText
+                android:id="@+id/etAutoAccessDelayMs"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="4dp"
+                android:fontFamily="monospace"
+                android:inputType="number"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
 
             <TextView
                 android:layout_width="match_parent"

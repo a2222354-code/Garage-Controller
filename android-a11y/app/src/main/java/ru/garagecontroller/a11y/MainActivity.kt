@@ -124,8 +124,9 @@ class MainActivity : AppCompatActivity() {
 
         val intent = Intent(if (canDirectCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, uri)
         runCatching {
+            AccessibilityController.instance?.markControllerCallInitiated()
             startActivity(intent)
-            SessionLog.add(if (canDirectCall) "Исходящий вызов запущен" else "Открыт набор номера")
+            SessionLog.add(if (canDirectCall) "Исходящий вызов на контроллер запущен" else "Открыт набор номера контроллера")
         }.onFailure {
             Toast.makeText(this, "Ошибка вызова: ${it.message}", Toast.LENGTH_SHORT).show()
         }
@@ -135,7 +136,8 @@ class MainActivity : AppCompatActivity() {
         val number = AppPrefs.getPhoneNumber(this)
         tvControllerNumber.text = number.ifBlank { "Не задан (откройте настройки)" }
         val holdMs = AppPrefs.getDtmfHoldMs(this)
-        tvVersionInfo.text = "v1.1.0-dtmf1250 · DTMF: ${holdMs} мс · DW Contacts сохранён"
+        val filterLabel = if (AppPrefs.isOnlyControllerEnabled(this)) "фильтр: вкл" else "фильтр: выкл"
+        tvVersionInfo.text = "v1.2.0 · DTMF: ${holdMs} мс · $filterLabel"
 
         val phoneStateGranted = ContextCompat.checkSelfPermission(
             this,

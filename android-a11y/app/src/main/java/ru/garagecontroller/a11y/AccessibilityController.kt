@@ -33,6 +33,16 @@ class AccessibilityController : AccessibilityService() {
     @Volatile
     private var isCallActive = false
 
+    @Volatile
+    private var isControllerCallConfirmed = false
+
+    @Volatile
+    private var initiatedControllerCallAtMs = 0L
+
+    private var controllerMatchPollRunnable: Runnable? = null
+    private var matchPollAttemptsLeft = 0
+    private var warnedEmptyFilter = false
+
     private var pendingGestureRunnable: Runnable? = null
     private var gestureTimeoutRunnable: Runnable? = null
     private var activeGestureCancelFlag: AtomicBoolean? = null
@@ -58,20 +68,52 @@ class AccessibilityController : AccessibilityService() {
         SessionLog.add("Служба Garage Controller активна")
     }
 
+    fun markControllerCallInitiated() {
+        initiatedControllerCallAtMs = System.currentTimeMillis()
+    }
+
+    private fun isRecentInitiatedControllerCall(): Boolean {
+        val ts = initiatedControllerCallAtMs
+        return ts > 0L && (System.currentTimeMillis() - ts) <= 45_000L
+    }
+
     private fun handleCallState(state: Int) {
         when (state) {
             TelephonyManager.CALL_STATE_OFFHOOK -> {
                 isCallActive = true
-                SessionLog.add("Вызов активен (OFFHOOK)")
-                if (AppPrefs.isAutoShowEnabled(this)) {
-                    floatingController?.show(expand = AppPrefs.isAutoExpandEnabled(this))
+                if (!AppPrefs.isAutoShowEnabled(this)) {
+                    SessionLog.add("Вызов активен (автопоказ выключен)")
+                    return
                 }
+
+                if (!AppPrefs.isOnlyControllerEnabled(this)) {
+                    confirmControllerCall("фильтр выключен")
+                    return
+                }
+
+                if (isRecentInitiatedControllerCall()) {
+                    initiatedControllerCallAtMs = 0L
+                    confirmControllerCall("звонок из приложения")
+                    return
+                }
+
+                isControllerCallConfirmed = false
+                warnedEmptyFilter = false
+                SessionLog.add("Вызов активен — проверка номера/имени контроллера…")
+                startMatchPolling()
             }
             TelephonyManager.CALL_STATE_RINGING -> {
                 isCallActive = false
+                isControllerCallConfirmed = false
+                stopMatchPolling()
             }
             TelephonyManager.CALL_STATE_IDLE -> {
                 isCallActive = false
+                isControllerCallConfirmed = false
+                initiatedControllerCallAtMs = 0L
+                warnedEmptyFilter = false
+                stopMatchPolling()
+                cancelActiveGesture()
                 dtmfManager?.cancelPending()
                 pinManager.resetAll()
                 floatingController?.resetAndHide()
@@ -80,10 +122,159 @@ class AccessibilityController : AccessibilityService() {
         }
     }
 
+    private fun confirmControllerCall(reason: String) {
+        if (isControllerCallConfirmed) return
+        isControllerCallConfirmed = true
+        stopMatchPolling()
+        SessionLog.add("Контроллер подтверждён ($reason) — панель показана")
+        floatingController?.show(expand = AppPrefs.isAutoExpandEnabled(this))
+    }
+
+    private fun startMatchPolling() {
+        stopMatchPolling()
+        matchPollAttemptsLeft = 40
+        checkAndConfirmControllerMatch()
+        if (isControllerCallConfirmed || !isCallActive) return
+
+        val task = object : Runnable {
+            override fun run() {
+                if (!isCallActive || isControllerCallConfirmed) {
+                    stopMatchPolling()
+                    return
+                }
+                checkAndConfirmControllerMatch()
+                if (isControllerCallConfirmed) return
+
+                matchPollAttemptsLeft--
+                if (matchPollAttemptsLeft > 0) {
+                    mainHandler.postDelayed(this, 600L)
+                } else {
+                    stopMatchPolling()
+                }
+            }
+        }
+        controllerMatchPollRunnable = task
+        mainHandler.postDelayed(task, 500L)
+    }
+
+    private fun stopMatchPolling() {
+        controllerMatchPollRunnable?.let { mainHandler.removeCallbacks(it) }
+        controllerMatchPollRunnable = null
+    }
+
+    private fun checkAndConfirmControllerMatch() {
+        val reason = detectControllerMatchInCallUi()
+        if (reason != null) {
+            confirmControllerCall(reason)
+        }
+    }
+
+    private fun detectControllerMatchInCallUi(): String? {
+        val savedPhone = AppPrefs.getPhoneNumber(this)
+        val targetDigits = savedPhone.filter { it.isDigit() }
+        val phoneSuffix = if (targetDigits.length >= 7) targetDigits.takeLast(7) else targetDigits
+        val savedName = AppPrefs.getContactName(this).trim().lowercase()
+
+        if (phoneSuffix.length < 3 && savedName.length < 2) {
+            if (!warnedEmptyFilter) {
+                warnedEmptyFilter = true
+                SessionLog.add("Фильтр включён, но не заданы номер или имя контакта в настройках")
+            }
+            return null
+        }
+
+        val roots = collectCallFilterRoots()
+        for (root in roots) {
+            val matched = findControllerMatchInTree(root, phoneSuffix, savedName)
+            if (matched != null) return matched
+        }
+        return null
+    }
+
+    private fun collectCallFilterRoots(): List<AccessibilityNodeInfo> {
+        val result = mutableListOf<AccessibilityNodeInfo>()
+        val seen = mutableSetOf<Int>()
+
+        fun consider(root: AccessibilityNodeInfo?) {
+            if (root == null) return
+            val pkg = root.packageName?.toString().orEmpty()
+            if (pkg != GOOGLE_DIALER_PKG && pkg != DW_CONTACTS_PKG) return
+            val hash = System.identityHashCode(root)
+            if (seen.add(hash)) {
+                if (pkg == GOOGLE_DIALER_PKG) result.add(0, root) else result.add(root)
+            }
+        }
+
+        consider(rootInActiveWindow)
+        windows.orEmpty()
+            .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+            .forEach { consider(it.root) }
+
+        return result
+    }
+
+    private fun findControllerMatchInTree(
+        root: AccessibilityNodeInfo,
+        phoneSuffix: String,
+        savedNameLower: String
+    ): String? {
+        var visited = 0
+        val stack = ArrayDeque<AccessibilityNodeInfo>()
+        stack.addLast(root)
+
+        while (stack.isNotEmpty() && visited < 250) {
+            val node = stack.removeLast()
+            visited++
+
+            val text = node.text?.toString().orEmpty()
+            val desc = node.contentDescription?.toString().orEmpty()
+
+            if (text.isNotEmpty()) {
+                matchCandidate(text, phoneSuffix, savedNameLower)?.let { return it }
+            }
+            if (desc.isNotEmpty() && desc != text) {
+                matchCandidate(desc, phoneSuffix, savedNameLower)?.let { return it }
+            }
+
+            for (i in 0 until node.childCount) {
+                val child = node.getChild(i) ?: continue
+                stack.addLast(child)
+            }
+        }
+        return null
+    }
+
+    private fun matchCandidate(
+        candidate: String,
+        phoneSuffix: String,
+        savedNameLower: String
+    ): String? {
+        if (savedNameLower.length >= 2 && candidate.lowercase().contains(savedNameLower)) {
+            return "имя контакта"
+        }
+        if (phoneSuffix.length >= 3) {
+            val digits = candidate.filter { it.isDigit() }
+            if (digits.length >= phoneSuffix.length && digits.contains(phoneSuffix)) {
+                return "номер телефона"
+            }
+        }
+        return null
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || !isCallActive) return
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             val pkg = event.packageName?.toString().orEmpty()
+            if (!isControllerCallConfirmed) {
+                if (AppPrefs.isAutoShowEnabled(this) &&
+                    AppPrefs.isOnlyControllerEnabled(this) &&
+                    (pkg == GOOGLE_DIALER_PKG || pkg == DW_CONTACTS_PKG)
+                ) {
+                    checkAndConfirmControllerMatch()
+                }
+                return
+            }
+
             // Если пользователь свернул экран разговора в другое приложение — аккуратно сворачиваем панель в кнопку
             if (pkg.isNotEmpty() && pkg != packageName && pkg != GOOGLE_DIALER_PKG && pkg != "com.android.systemui") {
                 floatingController?.collapseIfExpanded()
@@ -92,11 +283,13 @@ class AccessibilityController : AccessibilityService() {
     }
 
     override fun onInterrupt() {
+        stopMatchPolling()
         cancelActiveGesture()
         dtmfManager?.cancelPending()
     }
 
     override fun onDestroy() {
+        stopMatchPolling()
         cancelActiveGesture()
         dtmfManager?.cancelPending()
         floatingController?.resetAndHide()
@@ -374,6 +567,7 @@ class AccessibilityController : AccessibilityService() {
 
     companion object {
         const val GOOGLE_DIALER_PKG = "com.google.android.dialer"
+        const val DW_CONTACTS_PKG = "com.dw.contacts"
 
         private val DIGIT_VIEW_IDS: Map<String, List<String>> = mapOf(
             "0" to listOf("zero", "digit_0", "btn_0"),

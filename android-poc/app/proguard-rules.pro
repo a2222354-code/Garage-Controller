@@ -1,1 +1,0 @@
--keep class ru.garagecontroller.poc.PocAccessibilityService { *; }
