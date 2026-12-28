@@ -40,6 +40,14 @@ object Sim800Emulator {
         val updatedAt: String = "образец"
     )
 
+    data class SmsEntry(
+        val index: Int,
+        val status: String,
+        val sender: String,
+        val timestamp: String,
+        val body: String
+    )
+
     data class LogLine(
         val timestamp: String,
         val direction: String, // "TX>", "RX<", "SYS", "ERR"
@@ -73,6 +81,7 @@ object Sim800Emulator {
         var fsTotalBytes: Int = FS_TOTAL_BYTES,
         var fsFiles: MutableList<AmrFileEntry> = mutableListOf(),
         var playingFile: String = "",
+        var smsList: MutableList<SmsEntry> = mutableListOf(),
         var rssi: Int = 22,
         var ber: Int = 0,
         var voltageMv: Int = 4080,
@@ -84,7 +93,8 @@ object Sim800Emulator {
     ) {
         fun deepCopy(): ModemState = copy(
             whitelist = whitelist.map { it.copy() }.toMutableList(),
-            fsFiles = fsFiles.map { it.copy() }.toMutableList()
+            fsFiles = fsFiles.map { it.copy() }.toMutableList(),
+            smsList = smsList.map { it.copy() }.toMutableList()
         )
     }
 
@@ -133,6 +143,10 @@ object Sim800Emulator {
                     rawBytes = pinOkBytes,
                     updatedAt = "образец"
                 )
+            ),
+            smsList = mutableListOf(
+                SmsEntry(1, "REC READ", "+79494407404", "26/12/27,18:20:11+12", "TEST STATUS"),
+                SmsEntry(2, "REC UNREAD", "Феникс", "26/12/27,20:05:40+12", "Balans: 245.50 rub.")
             )
         )
     }
@@ -344,6 +358,26 @@ object Sim800Emulator {
         appendLog("RX<", line, "команда от телефона")
     }
 
+    fun sendSms(number: String, body: String): ExecResult {
+        if (!isConnected) {
+            appendLog("ERR", "Порт закрыт — нажмите «Подключить»")
+            return ExecResult(listOf("ERROR"), isError = true)
+        }
+        val cleanNum = number.trim()
+        val cleanBody = body.trim()
+        if (cleanNum.isEmpty() || cleanBody.isEmpty()) {
+            return ExecResult(listOf(err("empty number or text", 304)), isError = true)
+        }
+        appendLog("TX>", "AT+CMGS=\"$cleanNum\"")
+        appendLog("RX<", ">")
+        appendLog("TX>", "$cleanBody [Ctrl+Z]")
+        val nextIdx = (ramState.smsList.maxOfOrNull { it.index } ?: 0) + 1
+        ramState.smsList.add(SmsEntry(nextIdx, "STO SENT", cleanNum, timeNow(), cleanBody))
+        appendLog("RX<", "+CMGS: ${100 + nextIdx}", "SMS отправлено (эмуляция)")
+        appendLog("RX<", ok())
+        return ExecResult(listOf("+CMGS: ${100 + nextIdx}", ok()))
+    }
+
     fun sendCommand(rawInput: String, syncHostBaudOnIpr: Boolean = false): ExecResult {
         val cmd = rawInput.trim()
         if (cmd.isEmpty()) return ExecResult(emptyList())
@@ -544,7 +578,10 @@ object Sim800Emulator {
             return ExecResult(listOf(ok()))
         }
 
-        // SMS
+        // SMS & USSD
+        if (upper == "AT+CPMS?") {
+            return ExecResult(listOf("+CPMS: \"SM\",${r.smsList.size},25,\"SM\",${r.smsList.size},25", ok()))
+        }
         if (upper == "AT+CMGF?") return ExecResult(listOf("+CMGF: ${r.cmgf}", ok()))
         Regex("^AT\\+CMGF=([01])$").find(upper)?.let { m ->
             r.cmgf = m.groupValues[1].toInt()
@@ -559,6 +596,37 @@ object Sim800Emulator {
         Regex("^AT\\+CNMI=([0-9,]+)$").find(cmd)?.let { m ->
             r.cnmi = m.groupValues[1]
             return ExecResult(listOf(ok()))
+        }
+        if (upper.startsWith("AT+CMGL")) {
+            val out = mutableListOf<String>()
+            r.smsList.sortedBy { it.index }.forEach { sms ->
+                out.add("+CMGL: ${sms.index},\"${sms.status}\",\"${sms.sender}\",\"\",\"${sms.timestamp}\"")
+                out.add(sms.body)
+            }
+            out.add(ok())
+            return ExecResult(out, note = "SMS в памяти: ${r.smsList.size}")
+        }
+        Regex("^AT\\+CMGR=(\\d+)$").find(upper)?.let { m ->
+            val idx = m.groupValues[1].toInt()
+            val sms = r.smsList.firstOrNull { it.index == idx }
+                ?: return ExecResult(listOf(err("invalid index", 321)), isError = true)
+            return ExecResult(
+                listOf("+CMGR: \"${sms.status}\",\"${sms.sender}\",\"\",\"${sms.timestamp}\"", sms.body, ok())
+            )
+        }
+        if (upper == "AT+CMGD=1,4") {
+            val count = r.smsList.size
+            r.smsList.clear()
+            return ExecResult(listOf(ok()), note = "Удалено SMS: $count")
+        }
+        Regex("^AT\\+CMGD=(\\d+)(?:,\\d+)?$").find(upper)?.let { m ->
+            val idx = m.groupValues[1].toInt()
+            val removed = r.smsList.removeAll { it.index == idx }
+            if (!removed) return ExecResult(listOf(err("invalid index", 321)), isError = true)
+            return ExecResult(listOf(ok()), note = "SMS #$idx удалено")
+        }
+        if (upper.startsWith("AT+CUSD=")) {
+            return ExecResult(listOf(ok(), "+CUSD: 0,\"Баланс: 245.50 руб. (эмуляция)\",15"))
         }
 
         // Call control

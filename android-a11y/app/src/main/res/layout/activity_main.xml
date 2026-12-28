@@ -36,7 +36,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="v1.4.0 · DTMF: 1250 мс · фильтр: вкл"
+                    android:text="v1.5.0 · DTMF: 1250 мс · фильтр: вкл"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>

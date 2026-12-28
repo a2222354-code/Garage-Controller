@@ -107,7 +107,7 @@ class MainActivity : AppCompatActivity() {
         tvControllerNumber.text = number.ifBlank { "Не задан (откройте настройки)" }
         val holdMs = AppPrefs.getDtmfHoldMs(this)
         val filterLabel = if (AppPrefs.isOnlyControllerEnabled(this)) "фильтр: вкл" else "фильтр: выкл"
-        tvVersionInfo.text = "v1.4.0 · DTMF: ${holdMs} мс · $filterLabel"
+        tvVersionInfo.text = "v1.5.0 · DTMF: ${holdMs} мс · $filterLabel"
 
         tvCallState.text = "Состояние: ${SessionLog.callStateLabel}"
         tvSessionLog.text = SessionLog.getText()

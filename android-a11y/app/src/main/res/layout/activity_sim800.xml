@@ -5,28 +5,28 @@
     android:background="@color/bg_dark"
     android:orientation="vertical">
 
-    <!-- Header -->
+    <!-- Compact Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/surface_dark"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="14dp"
-        android:paddingBottom="10dp">
+        android:paddingStart="4dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="6dp">
 
         <Button
             android:id="@+id/btnBackSim800"
             style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="48dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="38dp"
             android:minWidth="0dp"
             android:padding="0dp"
             android:text="←"
             android:textColor="@color/text_primary"
-            android:textSize="20sp" />
+            android:textSize="19sp" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:text="Настройки SIM800"
                 android:textColor="@color/text_primary"
-                android:textSize="18sp"
+                android:textSize="16.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -48,81 +48,117 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Эмулятор UART · 115200 бод · 4.08 В"
+                android:text="Эмулятор · 115200 бод · 4.08 В"
                 android:textColor="@color/text_secondary"
-                android:textSize="11.5sp" />
+                android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Tabs -->
-    <LinearLayout
+    <!-- Scrollable 6-Tab Strip -->
+    <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/surface_dark"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="8dp">
+        android:scrollbars="none">
 
-        <Button
-            android:id="@+id/tabSimCore"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:text="Основные"
-            android:textAllCaps="false"
-            android:textSize="11.5sp" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="6dp">
 
-        <Button
-            android:id="@+id/tabSimWhitelist"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1.15"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:text="Список (30)"
-            android:textAllCaps="false"
-            android:textSize="11.5sp" />
+            <Button
+                android:id="@+id/tabSimCore"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="4dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="Основные"
+                android:textAllCaps="false"
+                android:textSize="11.5sp" />
 
-        <Button
-            android:id="@+id/tabSimAmr"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="0.8"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:text="AMR"
-            android:textAllCaps="false"
-            android:textSize="11.5sp" />
+            <Button
+                android:id="@+id/tabSimWhitelist"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="4dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="Список (30)"
+                android:textAllCaps="false"
+                android:textSize="11.5sp" />
 
-        <Button
-            android:id="@+id/tabSimTerminal"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:text="Терминал"
-            android:textAllCaps="false"
-            android:textSize="11.5sp" />
-    </LinearLayout>
+            <Button
+                android:id="@+id/tabSimSms"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="4dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="SMS"
+                android:textAllCaps="false"
+                android:textSize="11.5sp" />
+
+            <Button
+                android:id="@+id/tabSimAmr"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="4dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="AMR"
+                android:textAllCaps="false"
+                android:textSize="11.5sp" />
+
+            <Button
+                android:id="@+id/tabSimReference"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="4dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="Справочник"
+                android:textAllCaps="false"
+                android:textSize="11.5sp" />
+
+            <Button
+                android:id="@+id/tabSimTerminal"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="Терминал"
+                android:textAllCaps="false"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <!-- Scrollable content -->
     <ScrollView
@@ -136,15 +172,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="8dp">
 
-            <!-- Connection & Global Actions Bar -->
+            <!-- Compact Connection & Global Actions Bar -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@color/surface_dark"
                 android:orientation="vertical"
-                android:padding="12dp">
+                android:padding="8dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -155,80 +191,106 @@
                     <Spinner
                         android:id="@+id/spSimPort"
                         android:layout_width="0dp"
-                        android:layout_height="42dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1.2"
+                        android:layout_height="34dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1.35"
                         android:background="@color/surface_elevated" />
+
+                    <Button
+                        android:id="@+id/btnSimRefreshUsb"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="36dp"
+                        android:layout_height="34dp"
+                        android:layout_marginEnd="4dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        android:text="↻"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp" />
 
                     <Spinner
                         android:id="@+id/spSimHostBaud"
                         android:layout_width="0dp"
-                        android:layout_height="42dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
+                        android:layout_height="34dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="0.9"
                         android:background="@color/surface_elevated" />
 
                     <Button
                         android:id="@+id/btnSimConnect"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="42dp"
+                        android:layout_height="34dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:maxLines="1"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp"
+                        android:minWidth="0dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
                         android:text="Откл."
                         android:textAllCaps="false"
-                        android:textSize="12sp" />
+                        android:textSize="11.5sp" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvSimBaudWarn"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:textColor="@color/status_warn"
-                    android:textSize="11.5sp"
-                    android:visibility="gone" />
-
-                <CheckBox
-                    android:id="@+id/cbSimAutoAtw"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:checked="true"
-                    android:text="Сразу сохранять в память (AT&amp;W)"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12.5sp" />
+                    android:textColor="@color/status_warn"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
+
+                    <CheckBox
+                        android:id="@+id/cbSimAutoAtw"
+                        android:layout_width="0dp"
+                        android:layout_height="30dp"
+                        android:layout_weight="1"
+                        android:checked="true"
+                        android:text="Сразу AT&amp;W"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11.5sp" />
 
                     <Button
                         android:id="@+id/btnSimReadAll"
                         style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="42dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="4dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
                         android:text="Считать всё"
                         android:textAllCaps="false"
-                        android:textSize="12.5sp" />
+                        android:textSize="11.5sp" />
 
                     <Button
                         android:id="@+id/btnSimSaveAll"
-                        android:layout_width="0dp"
-                        android:layout_height="42dp"
-                        android:layout_weight="1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
                         android:backgroundTint="@color/accent_blue"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
                         android:text="Сохранить всё"
                         android:textAllCaps="false"
                         android:textColor="@color/text_primary"
-                        android:textSize="12.5sp" />
+                        android:textSize="11.5sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -237,17 +299,8 @@
                 android:id="@+id/llSimContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:orientation="vertical" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="8dp"
-                android:text="Сейчас активен встроенный эмулятор SIM800. Позже сюда будет подключён реальный USB-OTG (CP2102/CH340/FT232) или Bluetooth SPP."
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
