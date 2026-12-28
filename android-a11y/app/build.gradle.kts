@@ -11,8 +11,8 @@ android {
         applicationId = "ru.garagecontroller.a11y"
         minSdk = 29
         targetSdk = 33
-        versionCode = 3
-        versionName = "1.2.0-filter-autopin"
+        versionCode = 5
+        versionName = "1.3.1-pin4"
     }
 
     buildTypes {

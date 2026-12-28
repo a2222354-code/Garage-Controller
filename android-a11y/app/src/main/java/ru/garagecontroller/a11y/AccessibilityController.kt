@@ -56,7 +56,8 @@ class AccessibilityController : AccessibilityService() {
         floatingController = FloatingController(
             service = this,
             dtmfManager = dtmf,
-            pinManager = pinManager
+            pinManager = pinManager,
+            onHangUp = ::endActiveCall
         )
 
         callMonitor = CallMonitor(this) { state ->
@@ -318,6 +319,54 @@ class AccessibilityController : AccessibilityService() {
         mainHandler.post {
             floatingController?.hide()
         }
+    }
+
+    /**
+     * Завершает активный вызов нажатием на штатную красную кнопку завершения
+     * в com.google.android.dialer через AccessibilityService (DW Contacts не заменяется).
+     */
+    fun endActiveCall(): Boolean {
+        cancelActiveGesture()
+        dtmfManager?.cancelPending()
+
+        val roots = collectDialerRoots()
+        for (root in roots) {
+            val byId = findFirst(root) { node ->
+                val id = node.viewIdResourceName?.lowercase().orEmpty()
+                id.contains("button_end_call") ||
+                    id.contains("button_hangup") ||
+                    id.contains("incall_end_call") ||
+                    id.contains("end_call_button") ||
+                    id.endsWith("/end_call") ||
+                    id.contains("hangup") ||
+                    id.contains("disconnect_call")
+            }
+            if (byId != null && performClickOnSelfOrParent(byId)) {
+                SessionLog.add("Завершение вызова (кнопка сброса)")
+                return true
+            }
+
+            val byLabel = findFirst(root) { node ->
+                val text = normalize(node.text?.toString())
+                val desc = node.contentDescription?.toString()?.trim()?.lowercase().orEmpty()
+                desc.contains("завершить вызов") ||
+                    desc.contains("заверш") ||
+                    desc.contains("положить трубку") ||
+                    desc.contains("сброс") ||
+                    desc.contains("end call") ||
+                    desc.contains("hang up") ||
+                    text.contains("заверш") ||
+                    text.contains("endcall") ||
+                    text.contains("hangup")
+            }
+            if (byLabel != null && performClickOnSelfOrParent(byLabel)) {
+                SessionLog.add("Завершение вызова (по подписи)")
+                return true
+            }
+        }
+
+        SessionLog.add("Кнопка завершения вызова не найдена")
+        return false
     }
 
     fun clickKeypadToggle(): Boolean {

@@ -22,6 +22,7 @@ object AppPrefs {
     const val MIN_DTMF_HOLD_MS = 1200L
     const val DEFAULT_DTMF_HOLD_MS = 1250L
     const val DEFAULT_AUTO_ACCESS_DELAY_MS = 3500L
+    const val DEFAULT_CONTACT_NAME = "Гараж"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -34,7 +35,7 @@ object AppPrefs {
     }
 
     fun getContactName(context: Context): String =
-        prefs(context).getString(KEY_CONTACT_NAME, "").orEmpty()
+        prefs(context).getString(KEY_CONTACT_NAME, DEFAULT_CONTACT_NAME) ?: DEFAULT_CONTACT_NAME
 
     fun setContactName(context: Context, name: String) {
         prefs(context).edit().putString(KEY_CONTACT_NAME, name.trim()).apply()

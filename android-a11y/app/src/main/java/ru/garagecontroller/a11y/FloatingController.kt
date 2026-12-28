@@ -15,8 +15,11 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import java.util.Locale
 import kotlin.math.abs
 
@@ -40,7 +43,8 @@ private data class MenuCommand(
 class FloatingController(
     private val service: Context,
     private val dtmfManager: DtmfManager,
-    private val pinManager: PinManager
+    private val pinManager: PinManager,
+    private val onHangUp: () -> Boolean
 ) {
     private val windowManager =
         service.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -69,6 +73,7 @@ class FloatingController(
         MenuCommand("5", "Лампа"),
         MenuCommand("6", "Прожектор"),
         MenuCommand("7", "Розетки"),
+        MenuCommand("9", "Выключить всё"),
         MenuCommand("0", "Состояние системы"),
         MenuCommand("*", "Голосовое меню"),
         MenuCommand("#", "Вход по PIN-коду")
@@ -183,13 +188,19 @@ class FloatingController(
     private fun scheduleAutoAccessTransitionIfEnabled() {
         cancelAutoAccessTimer()
         if (!AppPrefs.isAutoAccessMenuEnabled(service)) return
+        if (pinManager.entryLength < MIN_PIN_DIGITS_FOR_AUTO_MENU) {
+            return
+        }
         val delayMs = AppPrefs.getAutoAccessDelayMs(service)
         val delayLabel = formatSecondsRu(delayMs)
         updateStatus("Отправлено: ● · меню через $delayLabel с", false)
 
         val task = object : Runnable {
             override fun run() {
-                if (rootView == null || currentMode != PanelMode.PIN_ENTRY) {
+                if (rootView == null ||
+                    currentMode != PanelMode.PIN_ENTRY ||
+                    pinManager.entryLength < MIN_PIN_DIGITS_FOR_AUTO_MENU
+                ) {
                     autoAccessRunnable = null
                     return
                 }
@@ -348,42 +359,49 @@ class FloatingController(
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { bottomMargin = dp(6) }
             }
-            pair.forEachIndexed { idx, cmd ->
-                val btn = buildCommandTile(cmd) {
-                    sendMainCommand(cmd)
+            if (pair.size == 1) {
+                val btn = buildCommandTile(pair[0]) {
+                    sendMainCommand(pair[0])
                 }
                 row.addView(
                     btn,
-                    LinearLayout.LayoutParams(0, dp(52), 1f).apply {
-                        if (idx == 0) marginEnd = dp(3) else marginStart = dp(3)
-                    }
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48))
                 )
+            } else {
+                pair.forEachIndexed { idx, cmd ->
+                    val btn = buildCommandTile(cmd) {
+                        sendMainCommand(cmd)
+                    }
+                    row.addView(
+                        btn,
+                        LinearLayout.LayoutParams(0, dp(50), 1f).apply {
+                            if (idx == 0) marginEnd = dp(3) else marginStart = dp(3)
+                        }
+                    )
+                }
             }
             body.addView(row)
         }
 
-        val powerOff = Button(service).apply {
-            text = "9  ·  Выключить всё"
-            textSize = 13.5f
-            isAllCaps = false
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            background = roundedBg("#B91C1C", "#DC2626", 10)
-            minHeight = dp(48)
-            minimumHeight = dp(48)
+        val hangUpBtn = ImageButton(service).apply {
+            setImageDrawable(ContextCompat.getDrawable(service, R.drawable.ic_call_end))
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            background = roundedBg("#DC2626", "#EF4444", 24)
+            contentDescription = "Завершить вызов"
+            setPadding(dp(16), dp(10), dp(16), dp(10))
             setOnClickListener {
-                dtmfManager.sendDigit(
-                    digit = "9",
-                    masked = false,
-                    onStatus = ::updateStatus,
-                    onComplete = {}
+                cancelAutoAccessTimer()
+                val ok = onHangUp()
+                updateStatus(
+                    if (ok) "Завершение вызова…" else "Кнопка завершения не найдена",
+                    !ok
                 )
             }
         }
         body.addView(
-            powerOff,
+            hangUpBtn,
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply {
-                topMargin = dp(2)
+                topMargin = dp(4)
             }
         )
     }
@@ -710,4 +728,8 @@ class FloatingController(
             value.toFloat(),
             service.resources.displayMetrics
         ).toInt()
+
+    companion object {
+        private const val MIN_PIN_DIGITS_FOR_AUTO_MENU = 4
+    }
 }
