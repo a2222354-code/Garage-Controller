@@ -12,7 +12,7 @@ export type PhoneScreen =
   | 'PIN_CHANGE'
   | 'SETTINGS';
 
-export type AppTab = 'panel' | 'project' | 'architecture' | 'build';
+export type AppTab = 'panel' | 'sim800' | 'project' | 'architecture' | 'build';
 
 export interface DtmfCommand {
   digit: string;

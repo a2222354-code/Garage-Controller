@@ -11,8 +11,8 @@ android {
         applicationId = "ru.garagecontroller.a11y"
         minSdk = 29
         targetSdk = 33
-        versionCode = 6
-        versionName = "1.3.2-sim800-pin"
+        versionCode = 7
+        versionName = "1.4.0-sim800-emu"
     }
 
     buildTypes {

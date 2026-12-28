@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TopBar } from './components/TopBar';
 import { ControlPanelView } from './components/ControlPanelView';
+import { Sim800View } from './components/Sim800View';
 import { ProjectExplorerView } from './components/ProjectExplorerView';
 import { ArchitectureView } from './components/ArchitectureView';
 import { BuildGuideView } from './components/BuildGuideView';
@@ -413,6 +414,8 @@ export default function App() {
             onSimulateCallDrop={() => finishCall('Обрыв связи', true)}
           />
         )}
+
+        {activeTab === 'sim800' && <Sim800View />}
 
         {activeTab === 'project' && (
           <ProjectExplorerView

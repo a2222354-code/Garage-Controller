@@ -10,6 +10,7 @@ interface TopBarProps {
 
 const NAV_ITEMS: { id: AppTab; label: string }[] = [
   { id: 'panel', label: 'Панель' },
+  { id: 'sim800', label: 'SIM800 UART' },
   { id: 'project', label: 'Проект Android' },
   { id: 'architecture', label: 'Архитектура' },
   { id: 'build', label: 'Сборка APK' },

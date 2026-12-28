@@ -35,6 +35,13 @@
             android:parentActivityName=".MainActivity"
             android:screenOrientation="portrait" />
 
+        <activity
+            android:name=".Sim800SettingsActivity"
+            android:exported="false"
+            android:label="Настройки SIM800"
+            android:parentActivityName=".MainActivity"
+            android:screenOrientation="portrait" />
+
         <!-- Плавающая панель (TYPE_ACCESSIBILITY_OVERLAY) и управление клавиатурой com.google.android.dialer -->
         <service
             android:name=".AccessibilityController"

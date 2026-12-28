@@ -59,11 +59,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btnSim800Settings).setOnClickListener {
-            Toast.makeText(
-                this,
-                "Настройки SIM800 — будут добавлены позже",
-                Toast.LENGTH_SHORT
-            ).show()
+            startActivity(Intent(this, Sim800SettingsActivity::class.java))
         }
 
         findViewById<Button>(R.id.btnClearLog).setOnClickListener {
@@ -111,7 +107,7 @@ class MainActivity : AppCompatActivity() {
         tvControllerNumber.text = number.ifBlank { "Не задан (откройте настройки)" }
         val holdMs = AppPrefs.getDtmfHoldMs(this)
         val filterLabel = if (AppPrefs.isOnlyControllerEnabled(this)) "фильтр: вкл" else "фильтр: выкл"
-        tvVersionInfo.text = "v1.3.2 · DTMF: ${holdMs} мс · $filterLabel"
+        tvVersionInfo.text = "v1.4.0 · DTMF: ${holdMs} мс · $filterLabel"
 
         tvCallState.text = "Состояние: ${SessionLog.callStateLabel}"
         tvSessionLog.text = SessionLog.getText()
