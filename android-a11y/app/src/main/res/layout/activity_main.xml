@@ -36,7 +36,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="v1.3.1 · DTMF: 1250 мс · фильтр: вкл"
+                    android:text="v1.3.2 · DTMF: 1250 мс · фильтр: вкл"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -138,6 +138,17 @@
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
+
+        <!-- SIM800 settings placeholder -->
+        <Button
+            android:id="@+id/btnSim800Settings"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:text="Настройки SIM800"
+            android:textAllCaps="false"
+            android:textSize="14sp" />
 
         <!-- Session log -->
         <LinearLayout

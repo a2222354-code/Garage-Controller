@@ -360,11 +360,20 @@ class FloatingController(
                 ).apply { bottomMargin = dp(6) }
             }
             if (pair.size == 1) {
-                val btn = buildCommandTile(pair[0]) {
-                    sendMainCommand(pair[0])
+                val cmd = pair[0]
+                val centeredBtn = Button(service).apply {
+                    text = "${cmd.digit}  ${cmd.label}"
+                    textSize = 13f
+                    isAllCaps = false
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.parseColor("#F1F5F9"))
+                    background = roundedBg("#1E2733", "#334155", 10)
+                    minHeight = dp(48)
+                    minimumHeight = dp(48)
+                    setOnClickListener { sendMainCommand(cmd) }
                 }
                 row.addView(
-                    btn,
+                    centeredBtn,
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48))
                 )
             } else {
@@ -383,23 +392,8 @@ class FloatingController(
             body.addView(row)
         }
 
-        val hangUpBtn = ImageButton(service).apply {
-            setImageDrawable(ContextCompat.getDrawable(service, R.drawable.ic_call_end))
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-            background = roundedBg("#DC2626", "#EF4444", 24)
-            contentDescription = "Завершить вызов"
-            setPadding(dp(16), dp(10), dp(16), dp(10))
-            setOnClickListener {
-                cancelAutoAccessTimer()
-                val ok = onHangUp()
-                updateStatus(
-                    if (ok) "Завершение вызова…" else "Кнопка завершения не найдена",
-                    !ok
-                )
-            }
-        }
         body.addView(
-            hangUpBtn,
+            buildHangUpButton(),
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply {
                 topMargin = dp(4)
             }
@@ -476,6 +470,12 @@ class FloatingController(
         footer.addView(backMainBtn, LinearLayout.LayoutParams(0, dp(40), 1.3f).apply { marginEnd = dp(4) })
         footer.addView(backPinBtn, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginStart = dp(4) })
         body.addView(footer)
+        body.addView(
+            buildHangUpButton(),
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply {
+                topMargin = dp(8)
+            }
+        )
     }
 
     private fun renderPinPad(body: LinearLayout, isChangeMode: Boolean) {
@@ -605,7 +605,32 @@ class FloatingController(
             actions.addView(access, LinearLayout.LayoutParams(0, dp(42), 1.4f).apply { marginStart = dp(4) })
         }
         body.addView(actions)
+        if (!isChangeMode) {
+            body.addView(
+                buildHangUpButton(),
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply {
+                    topMargin = dp(8)
+                }
+            )
+        }
     }
+
+    private fun buildHangUpButton(): ImageButton =
+        ImageButton(service).apply {
+            setImageDrawable(ContextCompat.getDrawable(service, R.drawable.ic_call_end))
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            background = roundedBg("#DC2626", "#EF4444", 24)
+            contentDescription = "Завершить вызов"
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            setOnClickListener {
+                cancelAutoAccessTimer()
+                val ok = onHangUp()
+                updateStatus(
+                    if (ok) "Завершение вызова…" else "Кнопка завершения не найдена",
+                    !ok
+                )
+            }
+        }
 
     private fun buildCommandTile(cmd: MenuCommand, onClick: () -> Unit): LinearLayout =
         LinearLayout(service).apply {
